@@ -113,6 +113,13 @@ EOT
     ])
     error_message = "must be between 0 and 1"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_mssqls : (
+        v.authentication_mode == null || (contains(["Msi", "ConnectionString"], v.authentication_mode))
+      )
+    ])
+    error_message = "must be one of: Msi, ConnectionString"
+  }
 }
 
