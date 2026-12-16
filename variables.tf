@@ -47,6 +47,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_mssqls : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_mssqls : (
         length(v.name) > 0
       )
     ])
@@ -130,7 +138,7 @@ EOT
         v.authentication_mode == null || (contains(["Msi", "ConnectionString"], v.authentication_mode))
       )
     ])
-    error_message = "must be one of: Msi, ConnectionString"
+    error_message = "must be one of: \"Msi\", \"ConnectionString\""
   }
 }
 
